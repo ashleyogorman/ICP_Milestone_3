@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /icp-milestone-2
+WORKDIR /icp-milestone-3
 
 COPY README.md .
 COPY requirements-icp.txt .
@@ -26,7 +26,7 @@ RUN python3 -c "import easyocr; easyocr.Reader(['ch_sim'], gpu=False)"
 
 RUN pip install --no-cache-dir jupyter matplotlib
 
-COPY milestone_2.ipynb .
+COPY milestone_3.ipynb .
 
 # Expose Jupyter port
 EXPOSE 8888

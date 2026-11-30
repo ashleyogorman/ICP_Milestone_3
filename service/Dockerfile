@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
  
-WORKDIR /icp-milestone-2
+WORKDIR /icp-milestone-3
  
 COPY requirements-icp.txt .
 RUN pip install --upgrade pip && \
@@ -24,7 +24,7 @@ COPY service/ service/
 COPY registry/ registry/
  
 # So "import icp" works from service/server.py
-ENV PYTHONPATH=/icp-milestone-2
+ENV PYTHONPATH=/icp-milestone-3
  
 # gRPC and Prometheus /metrics
 EXPOSE 50051 8000

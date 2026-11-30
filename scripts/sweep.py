@@ -61,7 +61,7 @@ def finished_points():
  
 def run_load(rate):
     # runs the load generator and returns summary
-    command = (f"cd /icp-milestone-2 && PYTHONPATH=.:service python3 loadgenerator/load_generator.py "
+    command = (f"cd /icp-milestone-3 && PYTHONPATH=.:service python3 loadgenerator/load_generator.py "
                f"--rate {rate} --duration {PROBE_DURATION_S}")
     result = subprocess.run(["docker", "exec", "icp", "bash", "-c", command],
                             capture_output=True, text=True, check=True)

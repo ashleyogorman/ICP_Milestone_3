@@ -26,7 +26,7 @@ for run in "${RUNS[@]}"; do
 
     (sleep $((10 + SCREENSHOT_AT)); echo; echo ">>> SCREENSHOT NOW: $variant (Grafana, last 5 minutes)"; echo) &
     reminder=$!
-    docker exec icp bash -c "cd /icp-milestone-2 && PYTHONPATH=.:service python3 loadgenerator/load_generator.py --rate $rate --duration $DURATION" \
+    docker exec icp bash -c "cd /icp-milestone-3 && PYTHONPATH=.:service python3 loadgenerator/load_generator.py --rate $rate --duration $DURATION" \
         | tail -1 | tee "$OUT/${variant}_load_summary.json"
     kill $reminder 2>/dev/null || true
 
