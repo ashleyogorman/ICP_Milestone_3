@@ -10,7 +10,7 @@ import pandas as pd
 
 ACCURACY = "results/T7_end_to_end/t7_accuracy_test.csv"
 T6_TABLE = "results/T6_profiling_tables/t6_table.csv"
-SLA_DIR = "results/T5_sla_calibration"
+SLA_DIR = "results/milestone2/T5_sla_calibration"
 OUT_TABLE = "results/T7_end_to_end/t7_table.csv"
 OUT_PLOT = "plots/pareto.png"
 T6_VARIANT_FOR = {"tesseract-runs": None}  # the 44 MB model was never profiled on the VM

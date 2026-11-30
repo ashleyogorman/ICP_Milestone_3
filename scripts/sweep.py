@@ -14,7 +14,7 @@ import os
 import subprocess
 from scale_ocr import config_scale
  
-SLO_MS = json.load(open("results/T5_sla_calibration/sla.json"))["SLO_ms"]
+SLO_MS = json.load(open("results/milestone2/T5_sla_calibration/sla.json"))["SLO_ms"]
 RAW_DIR = "results/T6_profiling_raw"
 SUMMARY = os.path.join(RAW_DIR, "summary.jsonl")
  

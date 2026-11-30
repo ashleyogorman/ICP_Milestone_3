@@ -17,7 +17,7 @@ OUT_BREAKDOWN = "results/T6_profiling_tables/t6_latency_breakdown.csv"
 # On the VM the system chi_sim.traineddata is the 2.5 MB tessdata_fast model, so the
 # sweep points served as "tesseract-runs" ran tesseract-fast-runs.
 VM_VARIANT_NAMES = {"tesseract-runs": "tesseract-fast-runs"}
-SLO_MS = json.load(open("results/T5_sla_calibration/sla.json"))["SLO_ms"]
+SLO_MS = json.load(open("results/milestone2/T5_sla_calibration/sla.json"))["SLO_ms"]
 
 INK, MUTED, GRID, SURFACE = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
 SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
