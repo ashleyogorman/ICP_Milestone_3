@@ -13,16 +13,16 @@ import itertools
 SPLIT_PATH = "results/splits/splits.json"
 TARGET = "dns://10.43.0.10:53/ocr-headless.default.svc.cluster.local:50051"
 POISSON_SEED = 35
-OUT_DIR = "results/T5_load_tests"
+OUT_DIR = "results/T2_drift_detection"
 WARMUP_S = 10 # the first 10s of each run are discarded e.g. round robin connect
-
-
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Open-loop load generator for the OCR service")
     parser.add_argument("--rate", type=float, required=True, help="Target rate, requests per second")
     parser.add_argument("--duration", type=float, default=60, help="Seconds of measured load after warm-up")
     parser.add_argument("--routing", choices=["round_robin"], default="round_robin", help="How requests are spread across replicas")
+    parser.add_argument("--steady", action="store_true", help="Send exactly one card every 1/rate s instead of Poisson arrivals")
+    parser.add_argument("--name", default=None, help="Output file name (without .jsonl)")
     return parser.parse_args()
 
 
@@ -57,7 +57,7 @@ async def send_one(stub, card, png, rate, sent_at, record, results):
 
 async def main():
     args = parse_args()
-    run = f"rate{args.rate:g}_dur{args.duration:g}_{time.strftime('%Y%m%d-%H%M%S')}"
+    run = args.name or f"rate{args.rate:g}_dur{args.duration:g}_{time.strftime('%Y%m%d-%H%M%S')}"
     out = os.path.join(OUT_DIR, f"{run}.jsonl")
 
     cards = load_cards()
@@ -74,6 +74,7 @@ async def main():
         start = loop.time()
         end_warmup = start + WARMUP_S
         end = end_warmup + args.duration
+        next_send = start
         tasks = []
         while loop.time() < end:
             card, png = next(cards)
@@ -81,7 +82,12 @@ async def main():
             # send result at rate regardless of previous
             tasks.append(asyncio.create_task(
                 send_one(stub, card, png, args.rate, time.time(), record, results)))
-            await asyncio.sleep(rng.exponential(1 / args.rate))  # poisson arrivals
+            # steady rate OR poisson
+            if args.steady:
+                next_send += 1 / args.rate
+                await asyncio.sleep(max(0, next_send - loop.time()))
+            else:
+                await asyncio.sleep(rng.exponential(1 / args.rate))  # poisson arrivals
 
         await asyncio.wait(tasks, timeout=120)
         unfinished = sum(not t.done() for t in tasks)
@@ -93,7 +99,7 @@ async def main():
 
     ok = [r["latency_ms"] for r in results if r["ok"]]
     summary = {
-        "run": run, "out": out, "target_rate": args.rate, "seed": POISSON_SEED,
+        "run": run, "out": out, "target_rate": args.rate, "seed": None if args.steady else POISSON_SEED,
         "recorded": len(results), "errors": sum(not r["ok"] for r in results), "unfinished": unfinished,
         "achieved_rate": round(len(results) / args.duration, 3),
         "p50_ms": round(float(np.percentile(ok, 50)), 1) if ok else None,
