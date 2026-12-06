@@ -10,3 +10,4 @@ minio
 grpcio
 grpcio-tools
 prometheus-client
+rapidfuzz~=3.9

@@ -9,6 +9,7 @@ EasyOcr
 Tesseract
 """
 import easyocr
+import os
 import re
 import unicodedata
 import cv2
@@ -114,6 +115,9 @@ def build_ocr(engine: str, config: dict, model_dir: str):
     # apply wrappers from notebook
     if "input_scale" in config:
         ocr = resized(ocr, config["input_scale"])
+    if "address_correction" in config:
+        from icp.correct import address_corrected, load_addresses
+        ocr = address_corrected(ocr, load_addresses(os.path.join(model_dir, config["address_correction"])))
     if "split" in config:
         ocr = split_runs(ocr)
     return ocr

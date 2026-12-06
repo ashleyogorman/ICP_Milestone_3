@@ -113,12 +113,60 @@ def enhance_deskew(image: np.ndarray) -> np.ndarray:
     return cv2.warpAffine(image, rotation, (width, height), borderMode=cv2.BORDER_REPLICATE)
 
 
+# Alex
+CARD_WIDTH = 900
+CARD_HEIGHT = int(round(CARD_WIDTH * 54.0 / 85.6))
+
+
+def card_corners(image: np.ndarray):
+    hsv = cv2.cvtColor(image, cv2.COLOR_RGB2HSV)
+    card = cv2.inRange(hsv, (0, 0, 150), (180, 60, 255))
+    card = cv2.morphologyEx(card, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    contours, _ = cv2.findContours(card, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    if not contours:
+        return None
+    outline = max(contours, key=cv2.contourArea)
+    if cv2.contourArea(outline) < 0.1 * image.shape[0] * image.shape[1]:
+        return None
+    hull = cv2.convexHull(outline)
+    for eps in (0.01, 0.02, 0.03, 0.05):
+        poly = cv2.approxPolyDP(hull, eps * cv2.arcLength(hull, True), True)
+        if len(poly) == 4:
+            pts = poly.reshape(4, 2).astype(np.float32)
+            s, d = pts.sum(1), np.diff(pts, axis=1).ravel()
+            return np.array([pts[np.argmin(s)], pts[np.argmin(d)], pts[np.argmax(s)], pts[np.argmax(d)]], np.float32)
+    return None
+
+
+def flatten_transform(image: np.ndarray):
+    corners = card_corners(image)
+    if corners is None:
+        return deskew_rotation(image)
+    target = np.array([[0, 0], [CARD_WIDTH - 1, 0], [CARD_WIDTH - 1, CARD_HEIGHT - 1], [0, CARD_HEIGHT - 1]], np.float32)
+    return cv2.getPerspectiveTransform(corners, target)
+
+
+def apply_transform(image: np.ndarray, transform) -> np.ndarray:
+    if transform is None:
+        return image
+    if transform.shape == (3, 3):
+        return cv2.warpPerspective(image, transform, (CARD_WIDTH, CARD_HEIGHT), borderMode=cv2.BORDER_REPLICATE)
+    height, width = image.shape[:2]
+    return cv2.warpAffine(image, transform, (width, height), borderMode=cv2.BORDER_REPLICATE)
+
+
+def enhance_flatten(image: np.ndarray) -> np.ndarray:
+    return apply_transform(image, flatten_transform(image))
+
+
 def unrotate_boxes(result: list[dict], rotation: np.ndarray) -> list[dict]:
-    inverse = cv2.invertAffineTransform(rotation)
+    matrix = rotation if rotation.shape == (3, 3) else np.vstack([rotation, [0, 0, 1]])
+    inverse = np.linalg.inv(matrix)
     restored = []
     for r in result:
         x1, y1, x2, y2 = r["box"]
         corners = np.array([[x1, y1, 1], [x2, y1, 1], [x2, y2, 1], [x1, y2, 1]], dtype=float) @ inverse.T
+        corners = corners[:, :2] / corners[:, 2:3]
         box = [corners[:, 0].min(), corners[:, 1].min(), corners[:, 0].max(), corners[:, 1].max()]
         restored.append({**r, "box": [round(float(v), 1) for v in box]})
     return restored
@@ -185,6 +233,7 @@ enhancement_options = {
     "+50% saturation": enhance_saturation_increase_50,
     "sharpen": enhance_sharpen,
     "deskew": enhance_deskew,
+    "flatten": enhance_flatten,
 }
 
 channel_options = {
@@ -201,8 +250,11 @@ channel_options = {
     "grayscale": channel_grayscale,
 }
 
-"""Returns the processed image and the deskew rotation if any"""
+"""Returns the processed image and the deskew rotation or flattening transform if any"""
 def preprocess(image, enhancement, channel):
+      if enhancement == "flatten":
+            transform = flatten_transform(image)
+            return channel_options[channel](apply_transform(image, transform)), transform
       rotation = deskew_rotation(image) if enhancement == "deskew" else None
       x = enhancement_options[enhancement](image)
       return channel_options[channel](x), rotation
