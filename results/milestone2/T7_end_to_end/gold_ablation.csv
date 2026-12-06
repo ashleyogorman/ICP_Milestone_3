@@ -1,4 +1,0 @@
-input to field assignment and assertions,cards,field exact match (%),assertion pass rate (%),online assertion pass rate (%),"online fields correct, 5 checked fields (%)"
-gold: ground-truth text and boxes,2000,100.0,97.95,97.4,99.76
-pipeline: deskew + green-blue + tesseract-fast-runs,2000,63.23,39.0,34.85,64.72
-pipeline without preprocessing: none + none + tesseract-fast-runs,2000,49.75,17.5,22.65,54.52
