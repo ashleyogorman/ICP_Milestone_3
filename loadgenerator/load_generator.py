@@ -9,6 +9,7 @@ from datasets import Image as HFImage, load_dataset
 import icp_pb2
 import icp_pb2_grpc
 import itertools
+from icp.degrade import degrade
 
 SPLIT_PATH = "results/splits/splits.json"
 TARGET = "dns://10.43.0.10:53/ocr-headless.default.svc.cluster.local:50051"
@@ -23,6 +24,7 @@ def parse_args():
     parser.add_argument("--routing", choices=["round_robin"], default="round_robin", help="How requests are spread across replicas")
     parser.add_argument("--steady", action="store_true", help="Send exactly one card every 1/rate s instead of Poisson arrivals")
     parser.add_argument("--name", default=None, help="Output file name (without .jsonl)")
+    parser.add_argument("--drift-after", type=float, default=None, help="Seconds into the measured run to switch to L3 cards")
     return parser.parse_args()
 
 
@@ -75,10 +77,15 @@ async def main():
         end_warmup = start + WARMUP_S
         end = end_warmup + args.duration
         next_send = start
+        drift_time = None
         tasks = []
         while loop.time() < end:
             card, png = next(cards)
             record = loop.time() >= end_warmup
+            if args.drift_after is not None and loop.time() >= end_warmup + args.drift_after:
+                if drift_time is None:
+                    drift_time = time.time() # record for drift detection delay
+                png = degrade(png, "L3")
             # send result at rate regardless of previous
             tasks.append(asyncio.create_task(
                 send_one(stub, card, png, args.rate, time.time(), record, results)))
@@ -99,7 +106,7 @@ async def main():
 
     ok = [r["latency_ms"] for r in results if r["ok"]]
     summary = {
-        "run": run, "out": out, "target_rate": args.rate, "seed": None if args.steady else POISSON_SEED,
+        "run": run, "out": out, "target_rate": args.rate, "seed": None if args.steady else POISSON_SEED, "drift_time": drift_time,
         "recorded": len(results), "errors": sum(not r["ok"] for r in results), "unfinished": unfinished,
         "achieved_rate": round(len(results) / args.duration, 3),
         "p50_ms": round(float(np.percentile(ok, 50)), 1) if ok else None,

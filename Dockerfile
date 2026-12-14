@@ -24,7 +24,7 @@ RUN pip install --upgrade pip && \
 
 RUN python3 -c "import easyocr; easyocr.Reader(['ch_sim'], gpu=False)"
 
-RUN pip install --no-cache-dir jupyter matplotlib
+RUN pip install --no-cache-dir jupyter matplotlib "numpy<2"
 
 COPY milestone_3.ipynb .
 

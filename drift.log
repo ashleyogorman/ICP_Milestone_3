@@ -1,0 +1,36 @@
+nohup: ignoring input
+== T2 20 min live drift detection, degrade after 10 mins
+== Configuring tesseract-fast-runs to 2 replicas, 1 core
+2026-12-11 16:26:51,923 INFO Scaling begun
+deployment.apps/ocr scaled
+deployment "ocr" successfully rolled out
+2026-12-11 16:26:52,761 INFO Scaled to 2 replicas x 1 cores, variant=tesseract-fast-runs, max_batch=1, timeout=10ms
+== (Central): 2026-12-11 10:26:52 -- Running load generator at steady 1 card/s (no Poisson distribution)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+>>> (Central): 2026-12-11 10:37:02 -- Switching to L3 degradation
+
+{"run": "10_clean_10_degrade", "out": "results/T2_drift_detection/10_clean_10_degrade.jsonl", "target_rate": 1.0, "seed": null, "drift_time": 1797007028.7660384, "recorded": 1200, "errors": 0, "unfinished": 0, "achieved_rate": 1.0, "p50_ms": 446.0, "p95_ms": 640.0, "p99_ms": 714.2}
+== End (Central): 2026-12-11 10:47:09
+== Scoring
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+{
+  "clean": {
+    "cards": 600,
+    "field exact match (%)": 63.35,
+    "assertion pass rate (%)": 36.0,
+    "p50_ms": 465.4,
+    "p95_ms": 652.0,
+    "p99_ms": 753.9
+  },
+  "drifted": {
+    "cards": 600,
+    "field exact match (%)": 35.08,
+    "assertion pass rate (%)": 11.0,
+    "p50_ms": 428.3,
+    "p95_ms": 620.4,
+    "p99_ms": 702.8
+  },
+  "clean_2m_pass_rate_min": 0.283
+}
+== Done

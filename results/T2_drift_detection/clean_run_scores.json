@@ -1,0 +1,12 @@
+{
+  "clean": {
+    "cards": 1200,
+    "field exact match (%)": 63.6,
+    "assertion pass rate (%)": 36.33,
+    "p50_ms": 464.6,
+    "p95_ms": 649.9,
+    "p99_ms": 752.2
+  },
+  "drifted": null,
+  "clean_2m_pass_rate_min": 0.275
+}

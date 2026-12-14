@@ -1,0 +1,1 @@
+{"run": "clean_run", "out": "results/T2_drift_detection/clean_run.jsonl", "target_rate": 1.0, "seed": null, "drift_time": null, "recorded": 1200, "errors": 0, "unfinished": 0, "achieved_rate": 1.0, "p50_ms": 464.6, "p95_ms": 649.9, "p99_ms": 752.2}

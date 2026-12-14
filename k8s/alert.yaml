@@ -1,0 +1,12 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: ocr-drift
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: ocr-drift
+      rules:
+        - alert: AssertionPassRateLow
+          expr: sum(rate(icp_assertions_total{result="pass"}[2m])) / sum(rate(icp_assertions_total[2m])) < 0.23

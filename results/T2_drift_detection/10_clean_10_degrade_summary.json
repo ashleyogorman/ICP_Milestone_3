@@ -1,0 +1,1 @@
+{"run": "10_clean_10_degrade", "out": "results/T2_drift_detection/10_clean_10_degrade.jsonl", "target_rate": 1.0, "seed": null, "drift_time": 1797007028.7660384, "recorded": 1200, "errors": 0, "unfinished": 0, "achieved_rate": 1.0, "p50_ms": 446.0, "p95_ms": 640.0, "p99_ms": 714.2}

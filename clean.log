@@ -1,0 +1,26 @@
+nohup: ignoring input
+== T2 20 min clean run
+== Configuring tesseract-fast-runs to 2 replicas, 1 core
+2026-12-14 15:17:37,253 INFO Scaling begun
+deployment.apps/ocr scaled
+deployment "ocr" successfully rolled out
+2026-12-14 15:17:38,172 INFO Scaled to 2 replicas x 1 cores, variant=tesseract-fast-runs, max_batch=1, timeout=10ms
+== (Central): 2026-12-14 09:17:38 -- Running load generator at steady 1 card/s (no Poisson distribution)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+{"run": "clean_run", "out": "results/T2_drift_detection/clean_run.jsonl", "target_rate": 1.0, "seed": null, "drift_time": null, "recorded": 1200, "errors": 0, "unfinished": 0, "achieved_rate": 1.0, "p50_ms": 464.6, "p95_ms": 649.9, "p99_ms": 752.2}
+== End (Central): 2026-12-14 09:37:54
+== Scoring
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+{
+  "clean": {
+    "cards": 1200,
+    "field exact match (%)": 63.6,
+    "assertion pass rate (%)": 36.33,
+    "p50_ms": 464.6,
+    "p95_ms": 649.9,
+    "p99_ms": 752.2
+  },
+  "drifted": null,
+  "clean_2m_pass_rate_min": 0.275
+}
+== Done
