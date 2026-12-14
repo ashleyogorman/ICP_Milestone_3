@@ -58,7 +58,7 @@ def easyocr_dir() -> str:
 def local_files(engine: str, config: dict, filenames: list[str]) -> list[str]:
     """Map the file names stored in the registry CSV to paths on this machine."""
     folder = easyocr_dir() if engine == "easyocr" else tessdata_dir(config["tessdata"])
-    paths = [os.path.join(folder, f) for f in filenames]
+    paths = [os.path.join("registry", f) if f == config.get("address_correction") else os.path.join(folder, f) for f in filenames]
     for p in paths:
         if not os.path.exists(p):
             raise FileNotFoundError(p)
