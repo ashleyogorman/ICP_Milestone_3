@@ -25,6 +25,7 @@ def parse_args():
     parser.add_argument("--steady", action="store_true", help="Send exactly one card every 1/rate s instead of Poisson arrivals")
     parser.add_argument("--name", default=None, help="Output file name (without .jsonl)")
     parser.add_argument("--drift-after", type=float, default=None, help="Seconds into the measured run to switch to L3 cards")
+    parser.add_argument("--out-dir", default=OUT_DIR, help="Folder for the jsonl results")
     return parser.parse_args()
 
 
@@ -60,7 +61,7 @@ async def send_one(stub, card, png, rate, sent_at, record, results):
 async def main():
     args = parse_args()
     run = args.name or f"rate{args.rate:g}_dur{args.duration:g}_{time.strftime('%Y%m%d-%H%M%S')}"
-    out = os.path.join(OUT_DIR, f"{run}.jsonl")
+    out = os.path.join(args.out_dir, f"{run}.jsonl")
 
     cards = load_cards()
     rng = np.random.default_rng(POISSON_SEED)
@@ -99,7 +100,7 @@ async def main():
         await asyncio.wait(tasks, timeout=120)
         unfinished = sum(not t.done() for t in tasks)
 
-    os.makedirs(OUT_DIR, exist_ok=True)
+    os.makedirs(args.out_dir, exist_ok=True)
     with open(out, "w") as f:
         for row in results:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")

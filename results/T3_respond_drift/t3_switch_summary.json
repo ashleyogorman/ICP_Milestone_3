@@ -1,0 +1,1 @@
+{"run": "t3_switch", "out": "results/T3_respond_drift/t3_switch.jsonl", "target_rate": 1.0, "seed": null, "drift_time": 1797353280.2050104, "recorded": 1200, "errors": 0, "unfinished": 0, "achieved_rate": 1.0, "p50_ms": 477.6, "p95_ms": 647.3, "p99_ms": 743.5}
