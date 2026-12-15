@@ -1,0 +1,5 @@
+B2 Experiment: confidence
+Threshold:  0.54
+Cards:  30
+Detection delay 20.1 s
+false alarms in clean run 0
