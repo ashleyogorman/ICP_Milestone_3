@@ -9,7 +9,7 @@ help:
 
 .PHONY: m3 t1 t2 t3
 
-m3: t1 t2 t3
+m3: t1 t2 t3 b2
 
 t1:
 	$(RUN) python3 analysis/t1_drift_sweep.py --slice test
@@ -22,3 +22,6 @@ t2:
 t3:
 	bash scripts/T3/prepare_switch.sh
 	bash scripts/T3/respond_drift.sh timed
+
+b2:
+	$(RUN) python3 scripts/B2/confidence_drift.py
