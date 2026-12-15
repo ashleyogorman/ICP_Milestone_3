@@ -138,25 +138,36 @@ def card_corners(image: np.ndarray):
     return None
 
 
-def flatten_transform(image: np.ndarray):
+def flatten_transform(image: np.ndarray, width: int = CARD_WIDTH):
     corners = card_corners(image)
     if corners is None:
         return deskew_rotation(image)
-    target = np.array([[0, 0], [CARD_WIDTH - 1, 0], [CARD_WIDTH - 1, CARD_HEIGHT - 1], [0, CARD_HEIGHT - 1]], np.float32)
+    height = int(round(width * 54.0 / 85.6))
+    target = np.array([[0, 0], [width - 1, 0], [width - 1, height - 1], [0, height - 1]], np.float32)
     return cv2.getPerspectiveTransform(corners, target)
 
 
-def apply_transform(image: np.ndarray, transform) -> np.ndarray:
+def apply_transform(image: np.ndarray, transform, width: int = CARD_WIDTH) -> np.ndarray:
     if transform is None:
         return image
     if transform.shape == (3, 3):
-        return cv2.warpPerspective(image, transform, (CARD_WIDTH, CARD_HEIGHT), borderMode=cv2.BORDER_REPLICATE)
+        return cv2.warpPerspective(image, transform, (width, int(round(width * 54.0 / 85.6))), borderMode=cv2.BORDER_REPLICATE)
     height, width = image.shape[:2]
     return cv2.warpAffine(image, transform, (width, height), borderMode=cv2.BORDER_REPLICATE)
 
 
 def enhance_flatten(image: np.ndarray) -> np.ndarray:
     return apply_transform(image, flatten_transform(image))
+
+
+# Alex
+DENOISE_WIDTH = 600
+
+
+def denoise(gray: np.ndarray) -> np.ndarray:
+    low, high = np.percentile(gray, 1), np.percentile(gray, 99)
+    stretched = np.clip((gray.astype(np.float32) - low) * 255 / max(high - low, 1), 0, 255).astype(np.uint8)
+    return cv2.medianBlur(stretched, 3)
 
 
 def unrotate_boxes(result: list[dict], rotation: np.ndarray) -> list[dict]:
@@ -255,6 +266,9 @@ def preprocess(image, enhancement, channel):
       if enhancement == "flatten":
             transform = flatten_transform(image)
             return channel_options[channel](apply_transform(image, transform)), transform
+      if enhancement == "flatten-denoise":
+            transform = flatten_transform(image, DENOISE_WIDTH)
+            return denoise(channel_options[channel](apply_transform(image, transform, DENOISE_WIDTH))), transform
       rotation = deskew_rotation(image) if enhancement == "deskew" else None
       x = enhancement_options[enhancement](image)
       return channel_options[channel](x), rotation
