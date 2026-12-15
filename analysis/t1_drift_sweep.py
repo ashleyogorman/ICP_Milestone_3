@@ -2,7 +2,6 @@ import argparse
 import io
 import json
 import os
-import shutil
 import time
 import urllib.request
 from multiprocessing import Pool
@@ -34,16 +33,10 @@ CONFIGS = {
         "ocr": {"psm": 11, "tessdata": "fast", "split": "digit runs and single characters"},
     },
     "alternative": {
-        "variant": "tesseract-fast-runs-corrected",
+        "variant": "tesseract-fast-runs",
         "enhancement": "flatten-denoise",
         "channel": "green-blue",
-        "ocr": {"psm": 11, "tessdata": "fast", "split": "digit runs and single characters", "address_correction": "addresses.txt"},
-    },
-    "improved": {
-        "variant": "tesseract-fast-runs-corrected",
-        "enhancement": "flatten",
-        "channel": "green-blue",
-        "ocr": {"psm": 11, "tessdata": "fast", "split": "digit runs and single characters", "address_correction": "addresses.txt"},
+        "ocr": {"psm": 11, "tessdata": "fast", "split": "digit runs and single characters"},
     },
 }
 COLORS = {"field exact match": "#0072B2", "assertion pass rate": "#E69F00", "field rule pass rate": "#009E73"}
@@ -56,7 +49,6 @@ def prepare_models():
     model = os.path.join(MODEL_DIR, "chi_sim.traineddata")
     if not os.path.exists(model):
         urllib.request.urlretrieve(FAST_MODEL, model)
-    shutil.copy("registry/addresses.txt", os.path.join(MODEL_DIR, "addresses.txt"))
 
 
 def init():
