@@ -13,6 +13,7 @@ m3: t1 t2 t3 b2
 
 t1:
 	$(RUN) python3 analysis/t1_drift_sweep.py --slice test
+	$(RUN) sh -c "python3 analysis/t1_report_text.py > results/t1/t1_report_text.txt"
 
 t2:
 	bash scripts/T2/drift_detection.sh
