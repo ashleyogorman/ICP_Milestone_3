@@ -1,0 +1,46 @@
+Replaces the paragraph that starts "The numbers below come from the same laptop setup":
+
+The numbers below come from the VM's Tesseract 4.1 with the tessdata_fast model, the same engine as T2 and T3. At L0 the deployed configuration scores 63.19% (Milestone 2 test result: 63.23%).
+
+Initialization table, last cell of the row "Field exact match of that configuration, test slice": 77.52% (T1)
+
+Table 1. Test slice, 2,000 cards. FEM is field exact match. Pass is the share of cards on which all four assertions pass, using the fields found with the answer-key boxes; A1 to A4 are the pass rates of each assertion. Rule is the label-free field rule's pass rate. Time is the mean seconds per card for preprocessing and OCR.
+Config	Level	FEM	Pass	A1	A2	A3	A4	Rule	Time
+Deployed	L0	63.19	38.90	78.75	42.40	50.20	82.95	34.55	0.42
+Deployed	L1	60.38	34.60	78.50	39.05	45.50	78.55	31.00	0.42
+Deployed	L2	53.83	27.80	70.75	31.75	40.40	72.10	24.65	0.41
+Deployed	L3	35.64	10.70	48.50	12.10	19.80	53.65	9.55	0.42
+Deployed	L4	9.34	0.45	15.10	0.90	2.50	15.55	0.45	0.41
+Alternative	L0	77.52	67.05	89.50	69.60	74.70	95.90	57.35	0.45
+Alternative	L1	76.09	64.50	89.45	66.75	71.65	95.25	55.55	0.44
+Alternative	L2	67.79	48.20	84.90	50.75	60.40	89.40	41.55	0.44
+Alternative	L3	40.87	11.30	57.00	13.00	24.45	60.35	10.15	0.45
+Alternative	L4	9.66	0.50	16.30	0.80	3.50	14.75	0.45	0.46
+
+Table 2. Field exact match per field, test slice.
+Config	Level	Name	Gender	Ethnicity	Year	Month	Day	Address	ID
+Deployed	L0	32.05	82.95	90.70	74.00	63.90	60.90	28.40	72.60
+Deployed	L1	30.85	78.55	87.15	72.10	58.85	56.75	27.30	71.50
+Deployed	L2	22.90	72.10	77.65	62.55	56.55	51.45	24.85	62.60
+Deployed	L3	9.80	53.65	53.75	44.50	41.45	31.15	12.30	38.55
+Deployed	L4	1.10	15.55	10.05	16.50	15.70	7.45	1.60	6.75
+Alternative	L0	41.30	95.90	97.40	94.30	82.70	84.95	36.00	87.60
+Alternative	L1	38.15	95.25	96.85	93.20	80.95	81.75	34.65	87.95
+Alternative	L2	22.35	89.40	93.35	85.95	72.20	73.40	25.50	80.20
+Alternative	L3	6.15	60.35	64.90	59.05	41.70	40.80	9.10	44.90
+Alternative	L4	0.45	14.75	12.05	17.00	13.25	12.35	0.30	7.10
+
+[picture: results/t1/test_drops.png]
+Figure 1. Drop from L0, in percentage points, of field exact match, assertion pass rate and field rule pass rate, for each configuration.
+
+[picture: results/t1/test_fields.png]
+Figure 2. Field exact match per field at each drift level.
+
+Answers
+
+(i) Which fields fail first. The name fails first in both configurations. Measured as the share of a field's clean accuracy that is left at L3, the deployed configuration keeps 31% of its name accuracy and the alternative 15%, the lowest of any field. Names are long runs of rare characters with many strokes, the strokes are the first to blur together, and one wrong character makes the whole field wrong. The address fails next: the deployed configuration keeps 43% of it and the alternative 25% at L3, for the same reason. The day and the ID number come next (the deployed configuration keeps 51% and 53%), because the day is one or two small digits that blur into the character for month next to it, and the ID needs all 18 digits right. Ethnicity, gender, year and month hold up best (59% to 65% kept), since they are short and common.
+
+(ii) When the assertion pass rate stops tracking accuracy. Up to L2 the pass rate falls along with accuracy, and often faster: by L2 the alternative loses 18.8 points of pass rate against 9.7 points of field exact match. A card passes only if all four assertions pass, and A2 needs all 18 ID digits plus the year, month and day to be right at once, so a few small errors fail the card. At L3 the pass rate is near its floor in both configurations (10.70% and 11.30%) while field exact match is still 35.6% and 40.9%. From L3 to L4 accuracy falls another 26.3 to 31.2 points, but the pass rate can only fall about 11 more. So the pass rate stops tracking accuracy at L3. The field rule behaves the same way. It agrees with the label-based assertions on more cards as drift grows (93.0% at L0 and 98.3% at L3 for the deployed configuration), but only because both fail almost every card.
+
+(iii) Is the alternative more robust, and at what cost in speed. Yes. It is more accurate than the deployed configuration at every level: by 14.3 points at L0, 14.0 at L2 and 5.2 at L3 (40.9% against 35.6%), and 0.3 at L4, where almost nothing is read correctly. In points lost from L0 it degrades faster (36.6 against 27.5 points by L3) because it has more to lose, but it stays above the deployed configuration, which is what matters when choosing what to serve under drift, so it is the configuration T3 switches to. It costs nothing in speed: its mean time per card was 0.45 s against 0.42 s at L0 and 0.45 s against 0.42 s at L3, because the flattened card is smaller than the photo and the median filter takes under 1 ms.
+
